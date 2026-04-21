@@ -117,7 +117,8 @@ def extract_search_results(payload: Dict) -> Tuple[Iterable, int]:
 
 
 def identify_mode(
-    name: str, repo: str, user: bool, hacktoberfest: bool, period: str, limit: int
+    name: str, repo: str, user: bool, hacktoberfest: bool, period: str, limit: int,
+    language: str = None, keyword: str = None
 ) -> Tuple[str, Dict, str]:
     """
     Identify the mode based on arguments passed.
@@ -133,6 +134,13 @@ def identify_mode(
 
     if period:
         base_variable = f"{base_variable} created:>={period}"
+
+    if language:
+        base_variable = f"{base_variable} language:{language}"
+
+
+    if keyword:
+        base_variable = f"{base_variable} {keyword}"
 
     if name and user and repo:
         # If CLI gets the --user flag along with the --repo flag, look into that particular repo.
