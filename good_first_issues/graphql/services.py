@@ -135,13 +135,6 @@ def identify_mode(
     if period:
         base_variable = f"{base_variable} created:>={period}"
 
-    if language:
-        base_variable = f"{base_variable} language:{language}"
-
-
-    if keyword:
-        base_variable = f"{base_variable} {keyword}"
-
     if name and user and repo:
         # If CLI gets the --user flag along with the --repo flag, look into that particular repo.
         query = core_query
@@ -174,6 +167,21 @@ def identify_mode(
         query = core_query
         variables["searchQuery"] = f"org:{name} {base_variable}"
         mode = "org"
+
+    # Apply language and keyword filters to whichever query variable was set.
+    # org/user/repo modes use searchQuery; hacktoberfest mode uses queryString.
+    if language:
+        filter_str = f"language:{language}"
+        if "searchQuery" in variables:
+            variables["searchQuery"] = f'{variables["searchQuery"]} {filter_str}'
+        elif "queryString" in variables:
+            variables["queryString"] = f'{variables["queryString"]} {filter_str}'
+
+    if keyword:
+        if "searchQuery" in variables:
+            variables["searchQuery"] = f'{variables["searchQuery"]} {keyword}'
+        elif "queryString" in variables:
+            variables["queryString"] = f'{variables["queryString"]} {keyword}'
 
     return query, variables, mode
 
